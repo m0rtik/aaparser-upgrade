@@ -2,7 +2,7 @@
 
 /*
 =====================================================
- Copyright (c) 2022-2024 MrDeath && Timmy
+ Copyright (c) 2022-2026 Timmy
 =====================================================
  This code is protected by copyright
 =====================================================
@@ -51,13 +51,13 @@ if($aaparser_config['debugger']['enable'] == 1 && $aaparser_config['debugger']['
 		}
     } else $send_to_google_indexing = false;
 	
-	$kodik_apikey = isset($aaparser_config['settings']['kodik_api_key']) ? $aaparser_config['settings']['kodik_api_key'] : '9a3a536a8be4b3d3f9f7bd28c1b74071';
+	$kodik_apikey = isset($aaparser_config['settings']['kodik_api_key']) ? $aaparser_config['settings']['kodik_api_key'] : die("Нету API ключа kodik, пожалуйста, укажите в настройках");
 	
 	$status_type = array( 'anons' => 'Анонс', 'ongoing' => 'Онгоинг', 'released' => 'Завершён' );
 	
 	$max_news = isset($aaparser_config['updates']['max_check']) ? $aaparser_config['updates']['max_check'] : 50;
 	
-	$kodik_updates_api = request($kodik_api_domain."list?token=".$kodik_apikey."&has_field=mdl_id&with_episodes=true&with_material_data=true&limit=".$max_news);
+	$kodik_updates_api = request("//".$kodik_api_domain."/list?token=".$kodik_apikey."&has_field=mdl_id&with_episodes=true&with_material_data=true&limit=".$max_news);
 	if($aaparser_config['debugger']['enable'] == 1 && $aaparser_config['debugger']['update_material'] == 1 ) { 
 		$debugger_table_row .= tableRowCreate("(update_dorama.php) Получение списка новых материалов для проверки", round(microtime(true) - $time_update_start,4));
 	}
@@ -111,6 +111,11 @@ if($aaparser_config['debugger']['enable'] == 1 && $aaparser_config['debugger']['
 		
 		$md_rat = $anime_check['material_data']['mydramalist_rating'];
 		$md_gol = $anime_check['material_data']['mydramalist_votes'];
+		
+		if ( $anime_check['material_data']['next_episode_at'] ) {
+			$next_episode_at = strtotime($anime_check['material_data']['next_episode_at']);
+			$xfields_post[$aaparser_config['settings']['next_episode_date_new']] = date("d.m.Y H:i:s", $next_episode_at);
+		} else $xfields_post[$aaparser_config['settings']['next_episode_date_new']] = '';
 		
 		$kp_rat = $anime_check['material_data']['kinopoisk_rating'];
 		$kp_gol = $anime_check['material_data']['kinopoisk_votes'];

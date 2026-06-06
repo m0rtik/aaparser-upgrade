@@ -2,7 +2,7 @@
 
 /*
 =====================================================
- Copyright (c) 2022-2024 MrDeath && Timmy
+ Copyright (c) 2022-2026 Timmy
 =====================================================
  This code is protected by copyright
 =====================================================
@@ -33,12 +33,12 @@ if ($exclude_ids != "") $exclude_ids = ', excludeIds: "'.$exclude_ids.'"';
 
 if ( isset($aaparser_config['settings']['shikimori_api_domain']) ) {
     $shikimori_api_domain = $aaparser_config['settings']['shikimori_api_domain'];
-    $shikimori_image_domain = 'https://'.clean_url($shikimori_api_domain);
-} else $shikimori_api_domain = $shikimori_image_domain = 'https://shikimori.me/';
+    $shikimori_image_domain = '//'.clean_url($shikimori_api_domain);
+} else $shikimori_api_domain = $shikimori_image_domain = '//shikimori.me/';
 
 
 $postfields = ['query' => '{ animes(status: "anons", limit: 50, rating: "!rx" '.$exclude_ids . $kinder . $ordering.') { id }}'];
-$shikimori_anons = request('https://shikimori.one/api/graphql', 1, $postfields);
+$shikimori_anons = request($aaparser_config['settings']['shikimori_api_domain'].'api/graphql', 1, $postfields);
 $shikimori_anons = $shikimori_anons['data']['animes'];
 
 if($aaparser_config['debugger']['enable'] == 1 && $aaparser_config['debugger']['anons_material'] == 1 ) { 
@@ -55,12 +55,19 @@ if ( $shikimori_anons ) {
 		if($aaparser_config['debugger']['enable'] == 1 && $aaparser_config['debugger']['anons_material'] == 1 ) { 
 			$debugger_table_row .= tableRowCreate("(anons_shiki.php) Получение данных с бд " . PREFIX . "_post", round(microtime(true) - $time_update_start,4));
 		}
-		if (isset($proverka['id']) && $proverka['id']) continue;
+		if (isset($proverka['id']) && $proverka['id']) {
+			$db->query("INSERT INTO ".PREFIX."_shikimori_posts set post_id=".$proverka['id'].", shiki_id=".$result['id']."");	
+			if($aaparser_config['debugger']['enable'] == 1 && $aaparser_config['debugger']['anons_material'] == 1 ) { 
+				$debugger_table_row .= tableRowCreate("(anons_shiki.php) Добавление записи если их не было в " . PREFIX . "_shikimori_posts", round(microtime(true) - $time_update_start,4));
+			}
+			continue;
+		}
 		$checked_id[] = $id_shiki;
 		unset($id_shiki);
 	}
 
 	$shiki_id = $checked_id[0];
+	if (!isset($shiki_id) && $shiki_id == "") die("Обратитесь к разработчикам модуля Kodik, так как в базе Shikimori возникли ошибки");
 	$parse_action = 'parse';
 	$parse_type = 'grabbing';
 	include_once (DLEPlugins::Check(ENGINE_DIR . '/mrdeath/aaparser/donors/shikimori.php'));

@@ -30,6 +30,7 @@ echo <<<HTML
 			<table class="table table-striped">
 HTML;
 showRow( 'Активация массового проставления данных в доп. поля', 'Перед тем как запустить проставление убедитесь что вы корректно настроили теги во вкладке "Основные и доп. поля". Обращаем ваше внимание на то, что старые данные во всех доп. полях будут заменены на новые данные. Внимание: загрузка постера и кадров а также парсинг с World-art в данном режиме отключены, проставление будет только по текстовым полям.', '<button type="button" class="btn bg-slate-600 btn-raised legitRipple" id="mass-update"><i class="fa fa-wrench position-left"></i>Запуск проставления</button>', "", "" );
+showRow( 'Начать с определенной новости', 'Начинает с указанного ID новости, если нужно с начала, то просто укажите 0.', showInput(['news-start-update', 'text', "0"]), "", "" );
 showRow( 'Новостей для проставления', 'Общее кол-во полученных новостей для проставления', '<span id="news-count-update">0</span>', "", "" );
 showRow( 'Обработано новостей', 'Кол-во новостей, которые были обработаны', '<span id="current-updated-news">0</span>', "", "" );
 echo <<<HTML
@@ -47,6 +48,7 @@ echo <<<HTML
 			<table class="table table-striped">
 HTML;
 showRow( 'Активация массового проставления метатегов', 'Перед тем как запустить проставление убедитесь что вы корректно настроили метатеги во вкладке "Поднятие новостей". Обращаем ваше внимание на то, что старые метатеги будут заменены на новые. <br/><i>Заполняет те метатеги которые не пустые, соответсвенно если не хотите менять какой либо метатег, оставьте пустым.</i>', '<button type="button" class="btn bg-slate-600 btn-raised legitRipple" id="mass-update-metas"><i class="fa fa-wrench position-left"></i>Запуск проставления</button>', "", "" );
+showRow( 'Начать с определенной новости', 'Начинает с указанного ID новости, если нужно с начала, то просто укажите 0.', showInput(['news-metas-start-update', 'text', "0"]), "", "" );
 showRow( 'Новостей для проставления', 'Общее кол-во полученных новостей для проставления', '<span id="news-metas-count-update">0</span>', "", "" );
 showRow( 'Обработано новостей', 'Кол-во новостей, которые были обработаны', '<span id="current-updated-news-metas">0</span>', "", "" );
 echo <<<HTML
@@ -58,6 +60,22 @@ echo <<<HTML
 	            </div>
 	            <div class="update-status__msg" id="result-msg-update-metas">Запустите проставление...После запуска не закрывайте данную страницу пока проставление не будет полностью готово!</div>
             </div>
+			<table class="table table-striped">
+			<tr>
+				<td>
+				Если необходимо кроном сбросить очередь обновление доп полей, то можно воспользоваться следующей ссылкой<br/>	
+				<b>Желательно ставить раз в две недели.</b>
+				<textarea style="width:100%;height:50px;" disabled="">{$config['http_home_url']}engine/ajax/controller.php?mod=anime_grabber&module=aaparser_clear&action=update_xfields</textarea>
+				</td>
+			</tr>
+			<tr>
+				<td>
+				Если необходимо кроном сбросить очередь обновление категории, то можно воспользоваться следующей ссылкой<br/>	
+				<b>Желательно ставить раз в две недели.</b>
+				<textarea style="width:100%;height:50px;" disabled="">{$config['http_home_url']}engine/ajax/controller.php?mod=anime_grabber&module=aaparser_clear&action=update_cats</textarea>
+				</td>
+			</tr>
+			</table>
 		</div>
 	</div>
 HTML;

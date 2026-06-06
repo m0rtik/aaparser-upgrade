@@ -2,7 +2,7 @@
 
 /*
 =====================================================
- Copyright (c) 2022-2024 MrDeath && Timmy
+ Copyright (c) 2022-2026 Timmy
 =====================================================
  This code is protected by copyright
 =====================================================
@@ -29,8 +29,10 @@ $text = <<<HTML
   array (
 	'first_time' => 1,
     'kodik_api_key' => '',
-    'kodik_api_domain' => 'https://kodikapi.com/',
-    'shikimori_api_domain' => 'https://shikimori.one/',
+    'kodik_site' => 'bd.kodikres.com',
+    'kodik_api_domain' => 'kodik-api.com',
+    'kodik_api_player' => 'kodikplayer.com',
+    'shikimori_api_domain' => '//shikimori.one/',
     'parse_authors' => 1,
     'parse_franshise' => 1,
     'parse_similar' => 1,
@@ -352,7 +354,14 @@ elseif ( $action == 'dbupgrade' ) {
 			'4.4.0',
 			'4.5.0',
 			'4.6.0',
-			'4.6.1'
+			'4.6.1',
+			'4.6.2',
+			'4.7.0',
+			'4.7.1',
+			'4.7.3',
+			'4.7.4',
+			'4.7.6',
+			'4.7.7'
 		];
 		
 		$versions = array_filter($versions, function ($verik) use ($log_module_version) {

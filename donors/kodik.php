@@ -2,7 +2,7 @@
 
 /*
 =====================================================
- Copyright (c) 2022-2024 MrDeath && Timmy
+ Copyright (c) 2022-2026 Timmy
 =====================================================
  This code is protected by copyright
 =====================================================
@@ -28,17 +28,17 @@ $status_type = [
     'released' => 'Завершён'
 ];
 
-$kodik_apikey = isset($aaparser_config['settings']['kodik_api_key']) ? $aaparser_config['settings']['kodik_api_key'] : '9a3a536a8be4b3d3f9f7bd28c1b74071';
+$kodik_apikey = isset($aaparser_config['settings']['kodik_api_key']) ? $aaparser_config['settings']['kodik_api_key'] : die("Нету API ключа kodik, пожалуйста, укажите в настройках");
 
 if ($parse_action == 'search') {
 	if ( $search_name ) {
-	    if ( isset( $aaparser_config['settings']['working_mode'] ) && $aaparser_config['settings']['working_mode'] == 1 ) $kodik = request($kodik_api_domain.'search?token='.$kodik_apikey.'&title='.$search_name.'&types=foreign-movie,foreign-serial&with_material_data=true&limit=50');
-	    else $kodik = request($kodik_api_domain.'search?token='.$kodik_apikey.'&title='.$search_name.'&with_material_data=true&limit=50');
+	    if ( isset( $aaparser_config['settings']['working_mode'] ) && $aaparser_config['settings']['working_mode'] == 1 ) $kodik = request("//".$kodik_api_domain.'/search?token='.$kodik_apikey.'&title='.$search_name.'&types=foreign-movie,foreign-serial&with_material_data=true&limit=50');
+	    else $kodik = request("//".$kodik_api_domain.'/search?token='.$kodik_apikey.'&title='.$search_name.'&with_material_data=true&limit=50');
     }
     else {
-        if ( isset( $aaparser_config['settings']['working_mode'] ) && $aaparser_config['settings']['working_mode'] == 1 ) $kodik = request($kodik_api_domain.'list?token='.$kodik_apikey.'&types=foreign-movie,foreign-serial&with_material_data=true&sort=created_at&limit=100');
-        elseif ( isset( $aaparser_config['settings']['working_mode'] ) && $aaparser_config['settings']['working_mode'] == 2 ) $kodik = request($kodik_api_domain.'list?token='.$kodik_apikey.'&types=foreign-movie,foreign-serial,anime,anime-serial&with_material_data=true&sort=created_at&limit=100');
-	    else $kodik = request($kodik_api_domain.'list?token='.$kodik_apikey.'&types=anime,anime-serial&with_material_data=true&sort=created_at&limit=100');
+        if ( isset( $aaparser_config['settings']['working_mode'] ) && $aaparser_config['settings']['working_mode'] == 1 ) $kodik = request("//".$kodik_api_domain.'/list?token='.$kodik_apikey.'&types=foreign-movie,foreign-serial&with_material_data=true&sort=created_at&limit=100');
+        elseif ( isset( $aaparser_config['settings']['working_mode'] ) && $aaparser_config['settings']['working_mode'] == 2 ) $kodik = request("//".$kodik_api_domain.'/list?token='.$kodik_apikey.'&types=foreign-movie,foreign-serial,anime,anime-serial&with_material_data=true&sort=created_at&limit=100');
+	    else $kodik = request("//".$kodik_api_domain.'/list?token='.$kodik_apikey.'&types=anime,anime-serial&with_material_data=true&sort=created_at&limit=100');
     }
 	if($aaparser_config['debugger']['enable'] == 1 && $aaparser_config['debugger']['donors'] == 1 ) { 
 		$debugger_table_row .= tableRowCreate("(kodik.php) Поиск list по API", round(microtime(true) - $time_update_start,4));
@@ -106,8 +106,8 @@ if ($parse_action == 'search') {
 } elseif ($parse_action == 'parse') {
     if ( !isset($xfields_data) && !$xfields_data ) $xfields_data = [];
     
-	if ( $shiki_id )  $kodik = request($kodik_api_domain.'search?token='.$kodik_apikey.'&shikimori_id='.$shiki_id.'&with_episodes=true&with_material_data=true');
-    elseif ( $mdl_id )  $kodik = request($kodik_api_domain.'search?token='.$kodik_apikey.'&mdl_id='.$mdl_id.'&with_episodes=true&with_material_data=true');
+	if ( $shiki_id )  $kodik = request("//".$kodik_api_domain.'/search?token='.$kodik_apikey.'&shikimori_id='.$shiki_id.'&with_episodes=true&with_material_data=true');
+    elseif ( $mdl_id )  $kodik = request("//".$kodik_api_domain.'/search?token='.$kodik_apikey.'&mdl_id='.$mdl_id.'&with_episodes=true&with_material_data=true');
 	if($aaparser_config['debugger']['enable'] == 1 && $aaparser_config['debugger']['donors'] == 1 ) { 
 		$debugger_table_row .= tableRowCreate("(kodik.php) Поиск search по API", round(microtime(true) - $time_update_start,4));
 	}
@@ -164,6 +164,8 @@ if ($parse_action == 'search') {
 	$xfields_data['kodik_other_title'] = isset($kodik_data['other_title']) ? $kodik_data['other_title'] : '';
 	$xfields_data['kodik_year'] = isset($kodik_data['year']) ? $kodik_data['year'] : '';
 	$xfields_data['kodik_worldart_link'] = isset($kodik_data['worldart_link']) ? $kodik_data['worldart_link'] : '';
+	$xfields_data['kodik_next_episode_at'] = isset($kodik_data['material_data']['next_episode_at']) ? $kodik_data['material_data']['next_episode_at'] : '';
+	if ($xfields_data['kodik_next_episode_at'] !== '') $next_episode_date = date("d.m.Y H:i:s", strtotime($xfields_data['kodik_next_episode_at']));
 	$xfields_data['kodik_mydramalist_tags'] = isset($kodik_data['material_data']['mydramalist_tags']) ? implode(', ', $kodik_data['material_data']['mydramalist_tags']) : '';
 	if ( $xfields_data['kodik_mydramalist_tags'] && isset($aaparser_config['settings']['tags_tolower']) && $aaparser_config['settings']['tags_tolower'] == 1 ) $xfields_data['kodik_mydramalist_tags'] = mb_strtolower($xfields_data['kodik_mydramalist_tags'], 'UTF-8');
 	if ( $xfields_data['kodik_mydramalist_tags'] && isset($aaparser_config['settings']['translate_tags']) && $aaparser_config['settings']['translate_tags'] == 1 ) {
@@ -453,7 +455,7 @@ if ($parse_action == 'search') {
 	//
 	$kodik_log = json_decode( file_get_contents( ENGINE_DIR .'/mrdeath/aaparser/data/kodik.log' ), true );
 	if ( $kodik_log[$kind] ) $grab_url = $kodik_log[$kind];
-	else $grab_url = $kodik_api_domain.'list?token='.$kodik_apikey.'&with_episodes=true&with_material_data=true&limit=100&types=anime,anime-serial'.$anime_kind_add.$camrip_add.$lgbt_add.$years_add.$genres_add.$translators_add.$translators_block.$countries_add;
+	else $grab_url = "//".$kodik_api_domain.'/list?token='.$kodik_apikey.'&with_episodes=true&with_material_data=true&limit=100&types=anime,anime-serial'.$anime_kind_add.$camrip_add.$lgbt_add.$years_add.$genres_add.$translators_add.$translators_block.$countries_add;
 	
     $grab = request($grab_url.$film_sort_by);
     if($aaparser_config['debugger']['enable'] == 1 && $aaparser_config['debugger']['donors'] == 1 ) { 
@@ -592,7 +594,7 @@ if ($parse_action == 'search') {
 		if (empty($keys)) die('Значения не найдены в JSON');
 		$countries_add = '&countries=' . rawurlencode(implode(',', $keys));
 		unset($file_path,$keys,$values_to_find);
-	} else $countries_add = '&countries='. rawurlencode('Корея+Южная,Китай,Япония,Таиланд,Тайвань,Филиппины');
+	} else $countries_add = '&countries='. rawurlencode('Корея+Южная,Корея Южная,Китай,Япония,Таиланд,Тайвань,Филиппины');
 	
     //sort
 	$film_sort_by = "";
@@ -600,7 +602,7 @@ if ($parse_action == 'search') {
 	//
 	$kodik_log = json_decode( file_get_contents( ENGINE_DIR .'/mrdeath/aaparser/data/kodik.log' ), true );
 	if ( $kodik_log[$kind] ) $grab_url = $kodik_log[$kind];
-	else $grab_url = $kodik_api_domain.'list?token='.$kodik_apikey.'&with_episodes=true&with_material_data=true&limit=100'.$kind_add.$camrip_add.$lgbt_add.$years_add.$genres_add.$translators_add.$translators_block.$countries_add;
+	else $grab_url = "//".$kodik_api_domain.'/list?token='.$kodik_apikey.'&with_episodes=true&with_material_data=true&limit=100'.$kind_add.$camrip_add.$lgbt_add.$years_add.$genres_add.$translators_add.$translators_block.$countries_add;
     
     $grab = request($grab_url.$film_sort_by);
     if($aaparser_config['debugger']['enable'] == 1 && $aaparser_config['debugger']['donors'] == 1 ) { 
@@ -677,8 +679,8 @@ if ($parse_action == 'search') {
 } elseif ( $parse_action == 'takeimage' ) {
 	if ( !isset($xfields_data) && !$xfields_data ) $xfields_data = [];
     
-	if ( $shiki_id )  $kodik = request($kodik_api_domain.'search?token='.$kodik_apikey.'&shikimori_id='.$shiki_id.'&with_episodes=true&with_material_data=true');
-    elseif ( $mdl_id )  $kodik = request($kodik_api_domain.'search?token='.$kodik_apikey.'&mdl_id='.$mdl_id.'&with_episodes=true&with_material_data=true');
+	if ( $shiki_id )  $kodik = request("//".$kodik_api_domain.'/search?token='.$kodik_apikey.'&shikimori_id='.$shiki_id.'&with_episodes=true&with_material_data=true');
+    elseif ( $mdl_id )  $kodik = request("//".$kodik_api_domain.'/search?token='.$kodik_apikey.'&mdl_id='.$mdl_id.'&with_episodes=true&with_material_data=true');
 	if ( isset( $kodik['results'] ) && $kodik['results']) {
 		$kodik_data = array_shift($kodik['results']);
 		$xfields_data['kodik_title'] = isset($kodik_data['title']) ? $kodik_data['title'] : '';
@@ -710,6 +712,23 @@ if ($parse_action == 'search') {
 		
 		if (isset($xfields_data['image']) && $xfields_data['image'] && strpos($xfields_data['image'], "missing_original") == true) {
 			$xfields_data['image'] = rtrim($config['http_home_url'], '/') . $aaparser_config['main_fields']['poster_empty'];
+		}
+	}
+} elseif ( $parse_action == 'takescreens' ) {
+	if ( !isset($xfields_data) && !$xfields_data ) $xfields_data = [];
+    
+	if ( $shiki_id )  $kodik = request("//".$kodik_api_domain.'/search?token='.$kodik_apikey.'&shikimori_id='.$shiki_id.'&with_episodes=true&with_material_data=true');
+    elseif ( $mdl_id )  $kodik = request("//".$kodik_api_domain.'/search?token='.$kodik_apikey.'&mdl_id='.$mdl_id.'&with_episodes=true&with_material_data=true');
+	if ( isset( $kodik['results'] ) && $kodik['results']) {
+		$kodik_data = array_shift($kodik['results']);
+		$xfields_data['kodik_title'] = isset($kodik_data['title']) ? $kodik_data['title'] : '';
+		$xfields_data['kodik_title_orig'] = isset($kodik_data['title_orig']) ? $kodik_data['title_orig'] : '';
+		if ( isset($kodik_data['screenshots']) ) {
+			$xfields_data['kadr_1'] = $kodik_data['screenshots'][0];
+			$xfields_data['kadr_2'] = $kodik_data['screenshots'][1];
+			$xfields_data['kadr_3'] = $kodik_data['screenshots'][2];
+			$xfields_data['kadr_4'] = $kodik_data['screenshots'][3];
+			$xfields_data['kadr_5'] = $kodik_data['screenshots'][4];
 		}
 	}
 }

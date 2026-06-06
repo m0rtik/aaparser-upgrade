@@ -18,6 +18,7 @@ echo <<<HTML
 			<table class="table table-striped">
 HTML;
 showRow( 'Активация массового проставления картинок', 'Перед тем как запустить проставление убедитесь что вы корректно настроили модуль. Обращаем ваше внимание на то, что <font style="color:red">старые картинки будут заменены на новые.</font> ', '<button type="button" class="btn bg-slate-600 btn-raised legitRipple" id="mass-update-images"><i class="fa fa-wrench position-left"></i>Запуск проставления</button>', "", "" );
+showRow( 'Начать с определенной новости', 'Начинает с указанного ID новости, если нужно с начала, то просто укажите 0.', showInput(['news-img-start-update', 'text', "0"]), "", "" );
 showRow( 'Новостей для проставления', 'Общее кол-во полученных новостей для проставления', '<span id="news-img-count-update">0</span>', "", "" );
 showRow( 'Обработано новостей', 'Кол-во новостей, которые были обработаны', '<span id="current-updated-news-img">0</span>', "", "" );
 echo <<<HTML
@@ -40,8 +41,25 @@ showRow('Количество скриншотов', 'Выберите жела�
 showRow('Дополнительное поле "загружаемая галерея изображений"', 'Выберите для скриншотов дополнительное поле типа "загружаемая галерея изображений", если у вас такое поле есть. Если у вас доп поля под кадры текстовые, то на вкладке настроек доп полей используйте теги {kadr_x}', makeDropDown( $xfield_gallery, "images[xf_screens]", $aaparser_config['images']['xf_screens']));
 showRow('Максимально допустимые размеры кадров для сжатия (если у вас нет доп поля "загружаемая галерея изображений")', 'Вы можете задать размер только одной стороны, например: 200, либо можете задать размеры сразу двух сторон, например: 150x100. Если выставить 0 то сжаимать не будет', showInput(['images[screens_max_up_side]', 'text', $aaparser_config['images']['screens_max_up_side']]));
 echo <<<HTML
-			
 			</table>
+		</div>
+				<div class="panel-body" style="padding: 20px;font-size:20px; font-weight:bold;">Массовое проставление скриншотов</div>
+		<div class="table-responsive">
+			<table class="table table-striped">
+HTML;
+showRow( 'Активация массового проставления картинок', 'Перед тем как запустить проставление убедитесь что вы корректно настроили модуль. Обращаем ваше внимание на то, что <font style="color:red">старые скриншоты будут заменены на новые.</font> ', '<button type="button" class="btn bg-slate-600 btn-raised legitRipple" id="mass-update-screens"><i class="fa fa-wrench position-left"></i>Запуск проставления</button>', "", "" );
+showRow( 'Начать с определенной новости', 'Начинает с указанного ID новости, если нужно с начала, то просто укажите 0.', showInput(['news-screens-start-update', 'text', "0"]), "", "" );
+showRow( 'Новостей для проставления', 'Общее кол-во полученных новостей для проставления', '<span id="news-screens-count-update">0</span>', "", "" );
+showRow( 'Обработано новостей', 'Кол-во новостей, которые были обработаны', '<span id="current-updated-news-screens">0</span>', "", "" );
+echo <<<HTML
+			</table>
+			<div class="update-status">
+	            <div class="update-status__current" id="updated-current-screens">0%</div>
+	            <div class="progress progress-success">
+		            <div class="bar" id="updated-bar-screens" style="width: 0%;"></div>
+	            </div>
+	            <div class="update-status__msg" id="result-msg-update-screens">Запустите проставление...После запуска не закрывайте данную страницу пока проставление не будет полностью готово!</div>
+            </div>
 		</div>
 	</div>
 HTML;
